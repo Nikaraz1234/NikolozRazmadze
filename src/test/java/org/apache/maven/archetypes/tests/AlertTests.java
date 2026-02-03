@@ -1,31 +1,29 @@
 package org.apache.maven.archetypes.tests;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.Alert;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import io.qameta.allure.*;
+import org.apache.maven.archetypes.pages.AlertsPage;
 import org.testng.Assert;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
-import java.time.Duration;
-
+@Listeners(org.apache.maven.archetypes.utils.AllureTestListener.class)
+@Epic("UI Tests")
+@Feature("AutomationTesting Alerts")
 public class AlertTests extends BaseTest {
 
-    @Test
+    @Test(description = "Prompt alert textbox test")
+    @Story("Prompt input and verification")
+    @Severity(SeverityLevel.NORMAL)
+    @Owner("Nikoloz Razmadze")
+    @Description("Triggers the prompt alert, inputs text, accepts, and verifies result label.")
     public void alertWithTextboxTest() {
-        driver.get("https://demo.automationtesting.in/Alerts.html");
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        AlertsPage page = new AlertsPage(driver)
+                .open()
+                .goToTextboxTab()
+                .openPrompt()
+                .typeInPromptAndAccept("Nikoloz Razmadze");
 
-        driver.findElement(By.cssSelector("a[href='#Textbox']")).click();
-
-        driver.findElement(By.cssSelector("button[onclick='promptbox()']")).click();
-
-        Alert alert = wait.until(ExpectedConditions.alertIsPresent());
-        alert.sendKeys("Nikoloz Razmadze");
-        alert.accept();
-
-        String resultText = driver.findElement(By.id("demo1")).getText();
-        Assert.assertEquals(resultText, "Hello Nikoloz Razmadze How are you today");
+        Assert.assertEquals(page.getResultText(), "Hello Nikoloz Razmadze How are you today");
     }
 }
